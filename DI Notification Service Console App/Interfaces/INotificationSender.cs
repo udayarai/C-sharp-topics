@@ -6,6 +6,6 @@ namespace DI_Notification_Service_Console_App.Interfaces
 {
     internal interface INotificationSender
     {
-        async Task Send(string message) { }
+        Task Send(string message);
     }
 }

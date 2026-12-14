@@ -17,12 +17,21 @@ namespace DI_Notification_Service_Console_App
             AddTransient - instance create everytime it is requested and are never shared, temp only (Lightweight, stateless service)
             AddScoped - creates an instance once per scope, which is created on every request to the application (e.g. DbContext EF Core per request unit of work)
             */
-            
+
+
             //registering scoped implementations and NotificationService
-            services.AddScoped<INotificationSender, EmailNotificationSender>();
-            services.AddTransient<INotificationSender, SmsNotificationSender>();  //.NET injects the last registered implementation 
+            //services.AddScoped<INotificationSender, EmailNotificationSender>();
+            //services.AddTransient<INotificationSender, SmsNotificationSender>();  //.NET injects the last registered implementation 
             services.AddScoped<NotificationService>();
 
+            //manually instantiating 
+            IEnumerable<INotificationSender> notificationSenders = new List<INotificationSender>() { new EmailNotificationSender(), new SmsNotificationSender()};
+            var notificationFactory = new NotificationFactory(notificationSenders);
+            var provider = notificationFactory.GetNotificationSender("email"); //this is the instance
+
+            //manually registering the service
+            services.AddSingleton<INotificationSender>(provider);
+            
             //register logging
             services.AddLogging(builder => builder.AddConsole()); //install package manager Microsoft.Extensions.Logging.Console
 
@@ -34,9 +43,9 @@ namespace DI_Notification_Service_Console_App
             var notificationService = serviceProvider.GetRequiredService<NotificationService>();
 
             //manually instantiating
-            var sender = new SmsNotificationSender();
-            var service = new NotificationService(sender, logger);
-            await service.NotifyUser("Manual: Your order has been shipped");
+            //var sender = new SmsNotificationSender();
+            //var service = new NotificationService(sender, logger);
+            //await service.NotifyUser("Manual: Your order has been shipped");
 
             await notificationService.NotifyUser("Hello");
 
