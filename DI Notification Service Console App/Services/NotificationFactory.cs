@@ -20,14 +20,22 @@ namespace DI_Notification_Service_Console_App.Services
             provider = provider.ToLower();
             foreach (INotificationSender notificationSender in _notificationSenders)
             {
-                if (provider == "email")
+                if (notificationSender.ProviderName == provider)
                 {
-                    Console.WriteLine(notificationSender.GetType());
+                    Console.WriteLine(notificationSender.GetType().Name);
                     return notificationSender;
                 }
             }
-            return _notificationSender;
-                        
+            
+            throw new ArgumentException("Invalid provider supplied", nameof(provider));          
         }
     }
 }
+
+/*
+NotificationFactory
+- does not know about EmailNotificationSender
+- does not know about SmsNotificationSender
+- doesn't depend on class names
+- can work with any new implementation of INotificationSender, provided it supplies ProviderName
+*/

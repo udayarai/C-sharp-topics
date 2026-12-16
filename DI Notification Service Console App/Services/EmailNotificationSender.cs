@@ -7,6 +7,7 @@ namespace DI_Notification_Service_Console_App.Services
 {
     internal class EmailNotificationSender : INotificationSender
     {
+        public string ProviderName => "email";
         public async Task Send(string message)
         {
             await Task.Delay(1000);

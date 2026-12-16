@@ -20,17 +20,21 @@ namespace DI_Notification_Service_Console_App
 
 
             //registering scoped implementations and NotificationService
-            //services.AddScoped<INotificationSender, EmailNotificationSender>();
-            //services.AddTransient<INotificationSender, SmsNotificationSender>();  //.NET injects the last registered implementation 
+            services.AddScoped<INotificationSender, EmailNotificationSender>();
+            services.AddScoped<INotificationSender, PushNotificationSender>();
+            services.AddTransient<INotificationSender, SmsNotificationSender>();  //.NET injects the last registered implementation 
             services.AddScoped<NotificationService>();
 
-            //manually instantiating 
-            IEnumerable<INotificationSender> notificationSenders = new List<INotificationSender>() { new EmailNotificationSender(), new SmsNotificationSender()};
-            var notificationFactory = new NotificationFactory(notificationSenders);
-            var provider = notificationFactory.GetNotificationSender("email"); //this is the instance
+            //register factory
+            services.AddScoped<INotificationFactory, NotificationFactory>();
 
-            //manually registering the service
-            services.AddSingleton<INotificationSender>(provider);
+            ////manually instantiating 
+            //IEnumerable<INotificationSender> notificationSenders = new List<INotificationSender>() { new EmailNotificationSender(), new SmsNotificationSender()};
+            //var notificationFactory = new NotificationFactory(notificationSenders);
+            //var provider = notificationFactory.GetNotificationSender("email"); //this is the instance
+
+            ////manually registering the service
+            //services.AddSingleton<INotificationSender>(provider); //only singleton can be used to register manually instantiated service
             
             //register logging
             services.AddLogging(builder => builder.AddConsole()); //install package manager Microsoft.Extensions.Logging.Console
@@ -41,13 +45,17 @@ namespace DI_Notification_Service_Console_App
             //get service
             var logger = serviceProvider.GetRequiredService<ILogger<NotificationService>>();
             var notificationService = serviceProvider.GetRequiredService<NotificationService>();
+            var factory = serviceProvider.GetRequiredService<INotificationFactory>();
+
+            var provider = factory.GetNotificationSender("push");
+            await provider.Send("Hello");
 
             //manually instantiating
             //var sender = new SmsNotificationSender();
             //var service = new NotificationService(sender, logger);
             //await service.NotifyUser("Manual: Your order has been shipped");
 
-            await notificationService.NotifyUser("Hello");
+            //await notificationService.NotifyUser("Hello");
 
             
         }
