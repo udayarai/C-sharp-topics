@@ -8,18 +8,19 @@ namespace DI_Notification_Service_Console_App.Services
 {
     internal class NotificationService
     {
-        private readonly INotificationSender? _notificationSender;
+        private readonly INotificationFactory _notificationFactory;
         private readonly ILogger<NotificationService> _logger;
-        public NotificationService(INotificationSender notificationSender, ILogger<NotificationService> logger)
+
+        public NotificationService(INotificationFactory notificationFactory, ILogger<NotificationService> logger)
         {
-            _notificationSender = notificationSender;
+            _notificationFactory = notificationFactory;
             _logger = logger;
         }
 
-        public async Task NotifyUser(string message)
+        public async Task NotifyUser(string provider, string message)
         {
-            await _notificationSender.Send(message);
-            _logger.LogInformation("Notification has been sent");
+            var sender = _notificationFactory.GetNotificationSender(provider);
+            await sender.Send(message);
         }
     }
 }

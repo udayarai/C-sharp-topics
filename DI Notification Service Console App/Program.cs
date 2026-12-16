@@ -55,9 +55,9 @@ namespace DI_Notification_Service_Console_App
             //var service = new NotificationService(sender, logger);
             //await service.NotifyUser("Manual: Your order has been shipped");
 
-            //await notificationService.NotifyUser("Hello");
+            await notificationService.NotifyUser("sms", "This is sms message");
 
-            
+
         }
     }
 }
